@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { countFindings, describeCounts } from '../agents';
 import type { AgentPayload, AgentResult } from '../api/types';
 import { readForm } from '../a2a/form';
 import { type EventView, type PartView, viewPayload } from '../a2a/view';
 import { safeHref } from '../card';
+import type { StreamedArtifact } from '../chat';
 import { shortId } from '../tasks';
 import { FindingList } from './FindingList';
 import { FormPart } from './FormPart';
@@ -116,16 +117,21 @@ export function AgentEvent({ result, binding, onShowTraffic, title, kindLabel, e
     <div className="bubble bubble-agent">
       <PayloadView payload={result.payload} binding={binding} title={title} kindLabel={kindLabel} forms={forms}>
         {children}
-        {result.webhook && (
-          <p className="faint small">
-            Push notifications {result.webhook.existing && 'for this task already '}go to <span className="mono break">{result.webhook.url}</span>
-            {result.webhook.existing && ', so the message carries no new config.'}
-          </p>
-        )}
+        <WebhookNote result={result} />
         {callFindings.length > 0 && <FindingList findings={callFindings} />}
       </PayloadView>
       {foot}
     </div>
+  );
+}
+
+function WebhookNote({ result }: { result: AgentResult }) {
+  if (!result.webhook) return null;
+  return (
+    <p className="faint small">
+      Push notifications {result.webhook.existing && 'for this task already '}go to <span className="mono break">{result.webhook.url}</span>
+      {result.webhook.existing && ', so the message carries no new config.'}
+    </p>
   );
 }
 
@@ -185,6 +191,74 @@ export function PayloadView({ payload, binding, title, kindLabel, lead, forms, c
   );
 }
 
+export function StreamedArtifactEvent({ artifact, onShowTraffic, forms }: { artifact: StreamedArtifact; onShowTraffic: (id: string) => void; forms?: FormHandler }) {
+  const counts = countFindings(artifact.chunks.flatMap((c) => c.result.payload?.validation.findings ?? []));
+  const level = counts.errors ? 'chip-fail' : counts.warnings ? 'chip-mixed' : 'chip-pass';
+  const callFindings = artifact.chunks.some((c) => (c.result.call.findings ?? []).some((f) => f.severity !== 'INFO'));
+  return (
+    <div className="bubble bubble-agent">
+      <p className="bubble-head">
+        <strong>Agent</strong>
+        <span className="pill">{kindLabels['artifact-update']}</span>
+        {artifact.taskId && (
+          <span className="faint small mono" title={artifact.taskId}>
+            {shortId(artifact.taskId)}
+          </span>
+        )}
+        <span className="faint small">{artifact.chunks.length} chunks</span>
+        <span className={`chip ${level}`}>{describeCounts(counts)}</span>
+      </p>
+      <div className="artifact">
+        <p className="faint small">Artifact {artifact.name ?? artifact.artifactId}</p>
+        {artifact.parts.map((part, j) => (
+          <PartContent key={j} part={part} form={forms && { ...forms, key: `${forms.key}:a0p${j}` }} />
+        ))}
+      </div>
+      <details open={counts.errors > 0 || callFindings}>
+        <summary>Chunks</summary>
+        <ol className="chunks">
+          {artifact.chunks.map((chunk, i) => (
+            <li key={chunk.id}>
+              {chunk.result.payload && (
+                <PayloadView
+                  payload={chunk.result.payload}
+                  binding={chunk.binding}
+                  lead={<strong>Chunk {i + 1}</strong>}
+                  forms={{ key: chunk.id, submitted: {}, hint: 'Answer it in the artifact above.' }}
+                >
+                  <WebhookNote result={chunk.result} />
+                  {(chunk.result.call.findings ?? []).length > 0 && <FindingList findings={chunk.result.call.findings ?? []} />}
+                </PayloadView>
+              )}
+              <p className="bubble-foot faint small">
+                {chunk.result.call.latencyMs} ms <TrafficLink result={chunk.result} onShowTraffic={onShowTraffic} />
+              </p>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </div>
+  );
+}
+
+// SVG is safe here: <img> doesn't run its scripts.
+const imageTypes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/bmp', 'image/svg+xml']);
+
+export function inlineImage(part: PartView): string | undefined {
+  const type = part.mediaType?.split(';')[0]?.trim().toLowerCase();
+  if (!part.bytes || !type || !imageTypes.has(type)) return undefined;
+  // ProtoJSON may write URL-safe base64; data URLs need the standard alphabet.
+  const base64 = part.bytes.replace(/\s/g, '').replaceAll('-', '+').replaceAll('_', '/');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return undefined;
+  return `data:${type};base64,${base64}`;
+}
+
+function InlineImage({ src, part }: { src: string; part: PartView }) {
+  const [broken, setBroken] = useState(false);
+  if (broken) return <p className="faint small">The browser couldn't show this image; the bytes may not be a {part.mediaType} image.</p>;
+  return <img className="part-image" src={src} alt={part.name ?? 'Image from the agent'} onError={() => setBroken(true)} />;
+}
+
 export function PartContent({ part, form }: { part: PartView; form?: FormHandler }) {
   switch (part.kind) {
     case 'text':
@@ -192,19 +266,23 @@ export function PartContent({ part, form }: { part: PartView; form?: FormHandler
     case 'file': {
       const href = safeHref(part.url);
       const label = part.name ?? part.url ?? 'file';
+      const image = inlineImage(part);
       return (
-        <p className="file small">
-          File:{' '}
-          {href ? (
-            <a href={href} target="_blank" rel="noopener noreferrer" className="break">
-              {label}
-            </a>
-          ) : (
-            <span className="mono break">{label}</span>
-          )}
-          {part.mediaType && <span className="faint"> ({part.mediaType})</span>}
-          {part.bytes !== undefined && <span className="faint"> · {Math.round((part.bytes.length * 3) / 4)} bytes inline</span>}
-        </p>
+        <>
+          <p className="file small">
+            File:{' '}
+            {href ? (
+              <a href={href} target="_blank" rel="noopener noreferrer" className="break">
+                {label}
+              </a>
+            ) : (
+              <span className="mono break">{label}</span>
+            )}
+            {part.mediaType && <span className="faint"> ({part.mediaType})</span>}
+            {part.bytes !== undefined && <span className="faint"> · {Math.round((part.bytes.length * 3) / 4)} bytes inline</span>}
+          </p>
+          {image && <InlineImage src={image} part={part} />}
+        </>
       );
     }
     case 'data': {
