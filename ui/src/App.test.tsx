@@ -306,6 +306,9 @@ describe('App', () => {
       expect(transcript.getByText('completed')).toBeInTheDocument();
       expect(transcript.getByText('No problems')).toBeInTheDocument();
       expect(screen.getByText('ctx-1', { selector: '.chat-head code' })).toBeInTheDocument();
+      expect(screen.getByText('A2A 1.0', { selector: '.chat-head .pill' })).toBeInTheDocument();
+      expect(screen.getByText('Connected as conn-1 via JSONRPC · A2A 1.0.')).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: 'Raw JSONRPC · A2A 1.0 message' })).toBeInTheDocument();
       expect(body(fetch, '/api/connections')).toMatchObject({
         cardUrl: resolved.cardUrl,
         interface: { url: 'http://localhost:9999/a2a', protocolBinding: 'JSONRPC', protocolVersion: '1.0' },
@@ -632,9 +635,9 @@ describe('App', () => {
       render(<App />);
 
       expect(await screen.findByText('No card')).toBeInTheDocument();
-      expect(within(screen.getByRole('navigation', { name: 'Agents' })).getByText('No card · GRPC 0.3')).toBeInTheDocument();
+      expect(within(screen.getByRole('navigation', { name: 'Agents' })).getByText('No card · GRPC · A2A 0.3')).toBeInTheDocument();
       const picker = within(screen.getByRole('group', { name: 'Interface' }));
-      expect(picker.getByRole('radio', { name: 'GRPC 0.3 at localhost:50051' })).toBeChecked();
+      expect(picker.getByRole('radio', { name: 'GRPC · A2A 0.3 at localhost:50051' })).toBeChecked();
       expect(screen.getByLabelText('Header 1 name')).toHaveValue('Authorization');
       expect(screen.getByLabelText('Header 1 value')).toHaveAttribute('placeholder', 'Stored: ••••');
 
@@ -642,8 +645,9 @@ describe('App', () => {
       const form = within(screen.getByRole('form', { name: 'Add interface' }));
       await user.type(form.getByLabelText('URL'), 'http://localhost:9999/rest');
       await user.selectOptions(form.getByLabelText('Binding'), 'HTTP+JSON');
+      expect(form.getByLabelText('A2A version')).toHaveValue('1.0');
       await user.click(form.getByRole('button', { name: 'Add' }));
-      expect(picker.getByRole('radio', { name: 'HTTP+JSON 1.0 at http://localhost:9999/rest' })).toBeChecked();
+      expect(picker.getByRole('radio', { name: 'HTTP+JSON · A2A 1.0 at http://localhost:9999/rest' })).toBeChecked();
       await user.click(picker.getByRole('button', { name: /Remove the custom interface HTTP\+JSON/ }));
       expect(picker.queryByText('http://localhost:9999/rest')).not.toBeInTheDocument();
     });

@@ -1,4 +1,5 @@
 import { type SubmitEvent, useId, useState } from 'react';
+import { interfaceLabel } from '../agents';
 import type { AgentInterface } from '../api/types';
 
 interface Props {
@@ -35,7 +36,7 @@ export function InterfacePicker({ interfaces, defaultIndex, selected, onSelect, 
                   <span className="visually-hidden">Use</span>
                 </th>
                 <th scope="col">Binding</th>
-                <th scope="col">Version</th>
+                <th scope="col">A2A version</th>
                 <th scope="col">URL</th>
                 <th scope="col">Declared in</th>
                 {hasCustom && (
@@ -55,7 +56,7 @@ export function InterfacePicker({ interfaces, defaultIndex, selected, onSelect, 
                       checked={selected === i}
                       disabled={!iface.supported}
                       onChange={() => onSelect(i)}
-                      aria-label={`${iface.protocolBinding} ${iface.protocolVersion} at ${iface.url}`}
+                      aria-label={`${interfaceLabel(iface)} at ${iface.url}`}
                     />
                   </td>
                   <td className="nowrap">
@@ -75,7 +76,7 @@ export function InterfacePicker({ interfaces, defaultIndex, selected, onSelect, 
                         <button
                           type="button"
                           className="icon-button"
-                          aria-label={`Remove the custom interface ${iface.protocolBinding} ${iface.protocolVersion} at ${iface.url}`}
+                          aria-label={`Remove the custom interface ${interfaceLabel(iface)} at ${iface.url}`}
                           onClick={() => onRemove(i)}
                         >
                           ×
@@ -91,7 +92,7 @@ export function InterfacePicker({ interfaces, defaultIndex, selected, onSelect, 
       )}
       {interfaces.length > 0 && defaultIndex === null && !hasCustom && (
         <p className="note">
-          The inspector supports JSONRPC, HTTP+JSON and GRPC in versions 1.0 and 0.3, and the card offers none of them. Add an
+          The inspector supports JSONRPC, HTTP+JSON and GRPC in A2A versions 1.0 and 0.3, and the card offers none of them. Add an
           interface by hand to reach the agent anyway.
         </p>
       )}
@@ -136,7 +137,7 @@ function AddInterface({ bindings, onAdd }: { bindings: string[]; onAdd: (iface: 
               <option key={b}>{b}</option>
             ))}
           </select>
-          <label htmlFor={`${id}-version`}>Version</label>
+          <label htmlFor={`${id}-version`}>A2A version</label>
           <select id={`${id}-version`} value={version} onChange={(e) => setVersion(e.target.value)}>
             <option>1.0</option>
             <option>0.3</option>

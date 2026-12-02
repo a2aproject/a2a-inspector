@@ -207,6 +207,11 @@ type Interface struct {
 	Source string `json:"source"`
 }
 
+// Label names a binding and its A2A version: "JSONRPC · A2A 1.0".
+func Label(binding, version string) string {
+	return binding + " · A2A " + version
+}
+
 // CardInfo describes how the inspector reads an agent card.
 type CardInfo struct {
 	// ProtocolVersion is the card format: "1.0" when the card has

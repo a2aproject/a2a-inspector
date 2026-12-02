@@ -1,5 +1,5 @@
 import { type ChangeEvent, type SubmitEvent, useId, useRef, useState } from 'react';
-import { type AgentEntry, agentName, countFindings, describeCounts, unsaved } from '../agents';
+import { type AgentEntry, agentName, countFindings, describeCounts, interfaceLabel, unsaved } from '../agents';
 import type { CatalogAgent } from '../api/types';
 import type { ConnectionSettings } from '../settings';
 import { CatalogDiscovery, type CatalogView } from './CatalogDiscovery';
@@ -158,7 +158,7 @@ function AgentItem({ agent, selected, onSelect, onRemove }: { agent: AgentEntry;
           {unsaved(agent) && <span className="pill">unsaved</span>}
         </span>
         <span className="agent-url">
-          {echo ? `${echo.interface.url} · ${echo.interface.protocolBinding} ${echo.interface.protocolVersion}` : agent.result?.cardUrl || agent.url || 'Card in the catalog'}
+          {echo ? `${echo.interface.url} · ${interfaceLabel(echo.interface)}` : agent.result?.cardUrl || agent.url || 'Card in the catalog'}
         </span>
         <AgentStatus agent={agent} />
       </button>
@@ -201,7 +201,7 @@ function AgentStatus({ agent }: { agent: AgentEntry }) {
     return (
       <span className="status">
         <span className="dot" aria-hidden="true" />
-        No card{iface && ` · ${iface.protocolBinding} ${iface.protocolVersion}`}
+        No card{iface && ` · ${interfaceLabel(iface)}`}
       </span>
     );
   }
@@ -218,7 +218,7 @@ function AgentStatus({ agent }: { agent: AgentEntry }) {
   const level = counts.errors ? 'dot-fail' : counts.warnings ? 'dot-mixed' : 'dot-pass';
   return (
     <span className="status">
-      <span className={`dot ${level}`} aria-hidden="true" />v{payload.protocolVersion} · {describeCounts(counts)}
+      <span className={`dot ${level}`} aria-hidden="true" />A2A {payload.protocolVersion} · {describeCounts(counts)}
     </span>
   );
 }

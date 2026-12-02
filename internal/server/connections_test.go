@@ -35,8 +35,8 @@ func TestConnectionErrors(t *testing.T) {
 		name, body, want string
 	}{
 		{"nothing to connect to", `{}`, `Give \"cardUrl\"`},
-		{"unsupported binding", `{"interface":{"url":"ws://a","protocolBinding":"WEBSOCKET","protocolVersion":"1.0"}}`, "doesn't support WEBSOCKET 1.0"},
-		{"unsupported version", `{"interface":{"url":"http://a","protocolBinding":"JSONRPC","protocolVersion":"2.0"}}`, "doesn't support JSONRPC 2.0"},
+		{"unsupported binding", `{"interface":{"url":"ws://a","protocolBinding":"WEBSOCKET","protocolVersion":"1.0"}}`, "doesn't support WEBSOCKET · A2A 1.0"},
+		{"unsupported version", `{"interface":{"url":"http://a","protocolBinding":"JSONRPC","protocolVersion":"2.0"}}`, "doesn't support JSONRPC · A2A 2.0"},
 		{"no URL", `{"interface":{"url":" ","protocolBinding":"JSONRPC","protocolVersion":"1.0"}}`, "needs a URL"},
 		{"two auth presets", `{"interface":{"url":"http://a","protocolBinding":"JSONRPC","protocolVersion":"1.0"},"auth":{"bearer":{"value":"x"},"apiKey":{"header":"X-Key","key":{"value":"y"}}}}`, "takes one of"},
 		{"bad header name", `{"interface":{"url":"http://a","protocolBinding":"JSONRPC","protocolVersion":"1.0"},"headers":[{"name":"Bad Header","value":"x"}]}`, "isn't a valid header name"},
