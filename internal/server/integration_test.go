@@ -458,10 +458,10 @@ func checkTaskLifecycle(t *testing.T, s *Server, inspectorURL string, c combo, s
 	if deleted.Call.Error != nil || deleted.Payload != nil || deleted.Call.TrafficEntryID == "" {
 		t.Errorf("delete = %+v", deleted)
 	}
-	// a2a-go's JSON-RPC server leaves out a nil result ("result,omitempty"),
-	// which JSON-RPC 2.0 requires on success.
+	// a2a-go's v0.3 JSON-RPC server leaves out a nil result
+	// ("result,omitempty"), which JSON-RPC 2.0 requires on success.
 	wantRules := []string{}
-	if c.binding == "JSONRPC" {
+	if c.binding == "JSONRPC" && c.version == "0.3" {
 		wantRules = []string{"jsonrpc"}
 	}
 	if got := ruleNames(deleted.Call.Findings); !slices.Equal(got, wantRules) {
@@ -533,7 +533,16 @@ func checkTaskLifecycle(t *testing.T, s *Server, inspectorURL string, c combo, s
 	}
 
 	card := s.call(t, http.MethodGet, base+"/extendedAgentCard", "")
-	checkPayload(t, card, c.version)
+	if c.version == "0.3" && c.binding != "GRPC" {
+		// a2a-go's v0.3 JSON-RPC and REST servers send a v1.0 card that also
+		// carries the v0.3 fields, which the inspector reads as v1.0.
+		if card.Call.Error != nil || card.Payload == nil || card.Payload.ProtocolVersion != "1.0" ||
+			!slices.Equal(ruleNames(card.Payload.Validation.Findings), []string{"v03-fields"}) {
+			t.Errorf("extended card = %+v", card)
+		}
+	} else {
+		checkPayload(t, card, c.version)
+	}
 	if !strings.Contains(string(card.Payload.Raw), extendedCardName) {
 		t.Errorf("extended card = %s", card.Payload.Raw)
 	}
