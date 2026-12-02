@@ -18,7 +18,7 @@ The **A2A Inspector** (`a2a-inspector`) is a web-based tool for developers of [A
 
 - **Agent cards:** fetches a card, detects whether it's v1.0 or v0.3, lists its interfaces and checks it against the specification.
 - **All bindings:** talks to agents over JSON-RPC, HTTP+JSON and gRPC, in v1.0 and v0.3, also through an interface entered by hand.
-- **Chat:** sends or streams messages with text, files, data and metadata, or a raw message. Conversations and tasks waiting for input continue across messages.
+- **Chat:** sends or streams messages with text, files, data and metadata, or a raw message. Conversations and tasks waiting for input continue across messages. An artifact streamed in chunks shows as one artifact, with each chunk under it, and images sent inline show in the chat.
 - **Tasks and push notifications:** gets, lists, cancels and subscribes to tasks, manages push notification configs and receives notifications at its own webhook.
 - **Auth:** bearer, basic and API key presets and custom headers. Secrets stay in the inspector's backend.
 - **Traffic:** every HTTP exchange and gRPC call as it went over the wire, with each response validated. Any request to an agent can be edited and sent again.
