@@ -25,6 +25,14 @@ describe('viewPayload', () => {
     expect(view).toMatchObject({ kind: 'status-update', taskId: 't', contextId: 'c', state: 'working' });
   });
 
+  it('reads whether an artifact update appends and whether it is the last chunk', () => {
+    const update = (extra: Record<string, unknown>) => ({ taskId: 't', artifact: { artifactId: 'a', parts: [] }, ...extra });
+    expect(viewPayload({ artifactUpdate: update({ append: true, lastChunk: true }) }, '1.0', 'HTTP+JSON')).toMatchObject({ append: true, lastChunk: true });
+    expect(viewPayload({ artifact_update: update({ append: true, last_chunk: true }) }, '0.3', 'GRPC')).toMatchObject({ append: true, lastChunk: true });
+    expect(viewPayload({ kind: 'artifact-update', ...update({ append: true, lastChunk: true }) }, '0.3', 'JSONRPC')).toMatchObject({ append: true, lastChunk: true });
+    expect(viewPayload({ artifactUpdate: update({}) }, '1.0', 'JSONRPC')).toMatchObject({ append: false, lastChunk: false });
+  });
+
   it('reads v0.3 JSON-RPC results', () => {
     const view = viewPayload(
       { kind: 'message', messageId: 'm', role: 'agent', parts: [{ kind: 'text', text: 'hi' }, { kind: 'file', file: { name: 'a.png', mimeType: 'image/png', bytes: 'AAAA' } }] },

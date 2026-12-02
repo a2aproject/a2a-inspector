@@ -340,6 +340,44 @@ describe('App', () => {
       expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled();
     });
 
+    it('shows the chunks of a streamed artifact as one artifact, with each chunk under it', async () => {
+      const chunk = (parts: unknown[], extra: Record<string, unknown> = {}, findings: Parameters<typeof result>[1] = []) =>
+        result({ artifactUpdate: { taskId: 't-1', contextId: 'ctx-1', artifact: { artifactId: 'a', name: 'answer', parts }, ...extra } }, findings);
+      await openAgent({
+        '/api/connections': () => json(connection, 201),
+        '/api/connections/conn-1/messages:stream': () =>
+          sse(
+            [
+              { data: { ...chunk([{ text: 'Hello' }]), webhook: { id: 'wh-1', url: 'http://127.0.0.1:8080/hooks/wh-1' } } },
+              { data: chunk([{ text: ', wor' }], { append: true }) },
+              { data: result({ statusUpdate: { taskId: 't-1', contextId: 'ctx-1', status: { state: 'TASK_STATE_WORKING' } } }) },
+              {
+                data: chunk([{ text: 'ld' }, { raw: 'iVBORw0KGgo=', mediaType: 'image/png', filename: 'chart.png' }], { append: true, lastChunk: true }, [
+                  { severity: 'WARNING', path: 'artifactUpdate.metadata', rule: 'type', message: 'Expected an object.' },
+                ]),
+              },
+            ],
+            true,
+          ),
+      });
+      const user = userEvent.setup();
+      await user.type(screen.getByRole('textbox', { name: 'Message' }), 'go{Enter}');
+
+      const list = screen.getByRole('list', { name: 'Messages' });
+      const transcript = within(list);
+      expect(await transcript.findByText('Hello, world')).toBeInTheDocument();
+      expect(list.children).toHaveLength(3);
+      expect(transcript.getByText('3 chunks')).toBeInTheDocument();
+      expect(transcript.getAllByText('1 warning')).toHaveLength(2);
+      expect(transcript.getAllByRole('img', { name: 'chart.png' })[0]).toHaveAttribute('src', 'data:image/png;base64,iVBORw0KGgo=');
+      expect(transcript.getByText('http://127.0.0.1:8080/hooks/wh-1')).toBeInTheDocument();
+      expect(transcript.getByText(', wor')).not.toBeVisible();
+      await user.click(transcript.getByText('Chunks'));
+      expect(transcript.getByText(', wor')).toBeVisible();
+      expect(transcript.getByText('Chunk 3')).toBeVisible();
+      expect(transcript.getAllByText('Raw JSON')).toHaveLength(4);
+    });
+
     it('shows agent errors and links to their traffic', async () => {
       const entry: TrafficEntry = {
         id: 'tr-2',
