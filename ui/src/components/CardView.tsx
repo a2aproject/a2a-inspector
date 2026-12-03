@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type AgentEntry, countFindings, describeCounts, editable, type ExtendedCardState, interfacesOf } from '../agents';
+import { type AgentEntry, countFindings, describeCounts, editable, type ExtendedCardState, interfaceLabel, interfacesOf } from '../agents';
 import type { AgentInterface, CallError, CardResolveResponse } from '../api/types';
 import { safeHref, summarizeCard } from '../card';
 import type { ConnectionSettings as Settings } from '../settings';
@@ -49,7 +49,7 @@ function EchoInfo({ agent, source, onOpenSource, onStop }: { agent: AgentEntry; 
     <section className="card echo-info" aria-labelledby={`${agent.id}-echo`}>
       <h3 id={`${agent.id}-echo`}>Echo agent</h3>
       <p>
-        a2a-cli serves the card on <span className="mono break">{echo.interface.url}</span> over {echo.interface.protocolBinding} v{echo.interface.protocolVersion}, and
+        a2a-cli serves the card on <span className="mono break">{echo.interface.url}</span> over {interfaceLabel(echo.interface)}, and
         answers every message with the message's text.
         {source && (
           <>

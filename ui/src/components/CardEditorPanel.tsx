@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { type AgentEntry, type CardDraft, agentName, countFindings, describeCounts } from '../agents';
+import { type AgentEntry, type CardDraft, agentName, countFindings, describeCounts, interfaceLabel } from '../agents';
 import type { AgentInterface, CardValidateResponse, ProtocolVersion } from '../api/types';
 import { cardText, templates, textVersion } from '../editor/templates';
 import { CardEditor, type CardEditorHandle } from './CardEditor';
@@ -14,13 +14,13 @@ export interface ServedInterface {
 }
 
 /** The interfaces a2a-cli can serve. */
-const serveChoices: (ServedInterface & { label: string })[] = [
-  { protocolBinding: 'JSONRPC', protocolVersion: '1.0', label: 'JSON-RPC, v1.0' },
-  { protocolBinding: 'HTTP+JSON', protocolVersion: '1.0', label: 'HTTP+JSON, v1.0' },
-  { protocolBinding: 'GRPC', protocolVersion: '1.0', label: 'gRPC, v1.0' },
-  { protocolBinding: 'JSONRPC', protocolVersion: '0.3', label: 'JSON-RPC, v0.3' },
-  { protocolBinding: 'HTTP+JSON', protocolVersion: '0.3', label: 'HTTP+JSON, v0.3' },
-  { protocolBinding: 'GRPC', protocolVersion: '0.3', label: 'gRPC, v0.3' },
+const serveChoices: ServedInterface[] = [
+  { protocolBinding: 'JSONRPC', protocolVersion: '1.0' },
+  { protocolBinding: 'HTTP+JSON', protocolVersion: '1.0' },
+  { protocolBinding: 'GRPC', protocolVersion: '1.0' },
+  { protocolBinding: 'JSONRPC', protocolVersion: '0.3' },
+  { protocolBinding: 'HTTP+JSON', protocolVersion: '0.3' },
+  { protocolBinding: 'GRPC', protocolVersion: '0.3' },
 ];
 
 // macOS often takes Ctrl+Space for itself.
@@ -200,7 +200,7 @@ export function CardEditorPanel({ agent, draft, serve, echoes, onChange, onSave,
               <select value={choice} onChange={(e) => setPick(e.target.value)}>
                 {serveChoices.map((c) => (
                   <option key={choiceKey(c)} value={choiceKey(c)}>
-                    {c.label}
+                    {interfaceLabel(c)}
                   </option>
                 ))}
               </select>
@@ -227,7 +227,7 @@ export function CardEditorPanel({ agent, draft, serve, echoes, onChange, onSave,
                 <li key={e.id}>
                   <span className="mono break">{e.echo?.interface.url}</span>{' '}
                   <span className="faint">
-                    {e.echo?.interface.protocolBinding} {e.echo?.interface.protocolVersion}
+                    {e.echo && interfaceLabel(e.echo.interface)}
                   </span>{' '}
                   <button type="button" className="link-button" onClick={() => onOpen(e.id)}>
                     Open

@@ -472,7 +472,7 @@ func (s *Server) handleCreateConnection(w http.ResponseWriter, r *http.Request) 
 		}
 		iface.Supported = sess.dialer.Supports(iface.ProtocolBinding, iface.ProtocolVersion)
 		if !iface.Supported {
-			writeError(w, http.StatusBadRequest, fmt.Sprintf("The inspector doesn't support %s %s.", iface.ProtocolBinding, iface.ProtocolVersion))
+			writeError(w, http.StatusBadRequest, fmt.Sprintf("The inspector doesn't support %s.", agents.Label(iface.ProtocolBinding, iface.ProtocolVersion)))
 			return
 		}
 		iface.Source = "custom"

@@ -126,6 +126,11 @@ export function interfacesOf(agent: AgentEntry): AgentInterface[] {
   return [...(agent.result?.interfaces ?? []), ...agent.customInterfaces];
 }
 
+/** Names a binding and its A2A version: "JSONRPC · A2A 1.0". */
+export function interfaceLabel(iface: { protocolBinding: string; protocolVersion: string }): string {
+  return `${iface.protocolBinding} · A2A ${iface.protocolVersion}`;
+}
+
 export function selectedInterfaceOf(agent: AgentEntry): AgentInterface | undefined {
   return agent.selectedInterface === null ? undefined : interfacesOf(agent)[agent.selectedInterface];
 }

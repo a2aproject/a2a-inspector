@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { interfaceLabel } from '../agents';
 import type { Connection } from '../api/types';
 import type { ConnectionSettings as Settings } from '../settings';
 import { Credentials } from './Credentials';
@@ -26,7 +27,7 @@ export function ConnectionSettings({ settings, onChange, connection, stale, envS
         {connection
           ? stale
             ? 'Changed: the next message reconnects.'
-            : `Connected as ${connection.id} via ${connection.interface.protocolBinding} ${connection.interface.protocolVersion}.`
+            : `Connected as ${connection.id} via ${interfaceLabel(connection.interface)}.`
           : 'Connects when you send the first message.'}
       </p>
       <Credentials settings={settings} onChange={onChange} envSecrets={envSecrets} headersHelp="Sent as HTTP headers, or gRPC metadata, with every call." />

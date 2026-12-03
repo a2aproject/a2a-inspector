@@ -87,7 +87,7 @@ func (d *Dialer) Dial(ctx context.Context, iface Interface, interceptors ...a2ac
 	}
 	factory := d.factory(binding, version)
 	if factory == nil {
-		return nil, fmt.Errorf("the inspector doesn't support %s %s", binding, version)
+		return nil, fmt.Errorf("the inspector doesn't support %s", Label(binding, version))
 	}
 	endpoint := &a2a.AgentInterface{
 		URL:             iface.URL,

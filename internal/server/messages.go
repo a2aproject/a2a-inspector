@@ -495,7 +495,7 @@ func (s *Server) httpPayload(entry *traffic.Entry, version, binding string, kind
 		findings = append(findings, validate.Finding{
 			Severity: validate.SeverityWarning,
 			Rule:     "content-type",
-			Message:  fmt.Sprintf("The response was served as %q; %s %s responses are %s.", contentType, binding, version, strings.Join(want, " or ")),
+			Message:  fmt.Sprintf("The response was served as %q; %s responses are %s.", contentType, agents.Label(binding, version), strings.Join(want, " or ")),
 		})
 	}
 	if binding == agents.BindingJSONRPC {

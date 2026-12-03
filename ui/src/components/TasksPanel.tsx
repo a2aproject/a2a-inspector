@@ -54,9 +54,7 @@ export function TasksPanel(props: Props) {
   return (
     <div className="tasks">
       <p className="small">
-        <span className="pill">
-          {iface.protocolBinding} {iface.protocolVersion}
-        </span>{' '}
+        <span className="pill">{iface.protocolBinding}</span> <span className="pill">A2A {iface.protocolVersion}</span>{' '}
         <span className="mono break">{iface.url}</span>
       </p>
       <Toolbar {...props} version={iface.protocolVersion} />

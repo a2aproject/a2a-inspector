@@ -1,5 +1,5 @@
 import { type ChangeEvent, type KeyboardEvent, type SubmitEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { type AgentEntry, type ChatItem, selectedInterfaceOf } from '../agents';
+import { type AgentEntry, type ChatItem, interfaceLabel, selectedInterfaceOf } from '../agents';
 import type { Attachment, SendRequest } from '../api/types';
 import { summarizeCard } from '../card';
 import { chatLines } from '../chat';
@@ -69,9 +69,7 @@ export function ChatPanel({ agent, webhooks, webhookWarning, onSend, onStop, onN
     <div className="chat">
       <div className="chat-head">
         <p className="small">
-          <span className="pill">
-            {iface.protocolBinding} {iface.protocolVersion}
-          </span>{' '}
+          <span className="pill">{iface.protocolBinding}</span> <span className="pill">A2A {iface.protocolVersion}</span>{' '}
           <span className="mono break">{iface.url}</span>
         </p>
         {contextId && (
@@ -279,7 +277,7 @@ function Composer(props: ComposerProps) {
               if (!raw) setRaw(rawTemplate(iface, contextId, openTask?.id));
             }}
           />
-          Raw {iface?.protocolBinding} {iface?.protocolVersion} message
+          Raw {iface && interfaceLabel(iface)} message
         </label>
       </div>
       {mode === 'message' ? (
