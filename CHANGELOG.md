@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0-alpha.3](https://github.com/a2aproject/a2a-inspector/compare/v1.0.0-alpha.2...v1.0.0-alpha.3) (2026-12-03)
+
+
+### Features
+
+* show streamed artifact chunks as one artifact and inline images in the chat ([#255](https://github.com/a2aproject/a2a-inspector/issues/255)) ([ba97890](https://github.com/a2aproject/a2a-inspector/commit/ba97890fa2c57d8adec74278c369cd509f708df1)), closes [#85](https://github.com/a2aproject/a2a-inspector/issues/85) [#245](https://github.com/a2aproject/a2a-inspector/issues/245)
+* trust extra CA certificates for agents (--ca-file) ([#248](https://github.com/a2aproject/a2a-inspector/issues/248)) ([af596c5](https://github.com/a2aproject/a2a-inspector/commit/af596c541b85392db6cbf9abe099f97b707a5fb9))
+
+
+### Bug Fixes
+
+* label interface versions as A2A versions ([#256](https://github.com/a2aproject/a2a-inspector/issues/256)) ([febbddd](https://github.com/a2aproject/a2a-inspector/commit/febbdddc442dec393597fb6583f5ad70b3cb4210)), closes [#247](https://github.com/a2aproject/a2a-inspector/issues/247)
+
 ## [1.0.0-alpha.2](https://github.com/a2aproject/a2a-inspector/compare/v1.0.0-alpha.1...v1.0.0-alpha.2) (2026-11-09)
 
 
