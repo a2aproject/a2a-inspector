@@ -62,6 +62,7 @@ import {
 } from './settings';
 import { delegates, hostReducer, initialHostState } from './host';
 import { useNotifications, webhookWarning } from './notifications';
+import { usePageActive } from './pageActive';
 import { taskRef } from './tasks';
 import { useTraffic } from './traffic';
 
@@ -180,9 +181,11 @@ export function App() {
   const [trafficEntry, setTrafficEntry] = useState<string>();
   const [host, hostDispatch] = useReducer(hostReducer, initialHostState);
   const hostAbort = useRef<AbortController>(undefined);
-  const traffic = useTraffic(session.state === 'ready');
+  const hosted = session.state === 'ready' && session.config.mode === 'hosted';
+  const pageActive = usePageActive(hosted);
+  const traffic = useTraffic(session.state === 'ready' && pageActive);
   const webhooks = session.state === 'ready' && session.config.features.webhooks;
-  const feed = useNotifications(webhooks, (connectionId, conversation) =>
+  const feed = useNotifications(webhooks && pageActive, (connectionId, conversation) =>
     dispatch({ type: 'notificationConversation', connectionId, ...conversation }),
   );
 

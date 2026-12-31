@@ -623,6 +623,29 @@ describe('App', () => {
         expect(await transcript.findByText('second')).toBeInTheDocument();
         expect(body(fetch, '/api/connections', 1)).toMatchObject({ auth: { bearer: { value: 'token-0123456789' } }, contextId: 'ctx-1' });
       });
+
+      it('pauses the traffic feed on pagehide and reconnects on pageshow', async () => {
+        const signals: AbortSignal[] = [];
+        await openHosted({
+          '/api/traffic': (init) => {
+            if (init?.signal) signals.push(init.signal);
+            return new Promise<Response>(() => {});
+          },
+        });
+        expect(signals).toHaveLength(1);
+        expect(signals[0]?.aborted).toBe(false);
+
+        act(() => {
+          window.dispatchEvent(new Event('pagehide'));
+        });
+        expect(signals[0]?.aborted).toBe(true);
+
+        act(() => {
+          window.dispatchEvent(new Event('pageshow'));
+        });
+        expect(signals).toHaveLength(2);
+        expect(signals[1]?.aborted).toBe(false);
+      });
     });
 
     it('opens the endpoint given on the command line and adds interfaces by hand', async () => {
